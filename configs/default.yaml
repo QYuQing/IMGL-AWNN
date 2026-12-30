@@ -1,0 +1,64 @@
+# Default configuration for IMGL-AWNN (Python implementation)
+# Unified 6 x 5 view pairs across F, C, and LRSSL:
+#   Drug views (6):    SMILES, ATC, Targets, Pathways, SideEffects, Diseases
+#   Disease views (5): MeSH, Targets, Pathways, Phenotypes, Drugs
+
+dataset:
+  name: "F"              # Options: F, C, LRSSL
+  data_root: "datasets"  # Relative to project root
+  nan_fill: "zero"
+
+cv:
+  n_folds: 10
+  seed: 2024
+  cv_type: "CV1"
+
+association_kernel:
+  type: "cosine"         # Options: cosine, gip
+  cosine_mu: 0.0
+  cosine_gamma: 0.0
+  gip_gamma: 0.5
+  normalize: true
+
+wknkn:
+  enabled: true
+  k_nn: 10
+  eta: 0.7
+  use_kernel: "mean_all"
+
+sparsify:
+  p_nearest_neighbor: 10
+
+glp:
+  lambda1: 1.0
+  lambda2: 1.0
+  fusion: "alpha_weighted"
+
+missing:
+  rate: 0.0              # Additional random missing rate on biological views (0.0 to 0.5)
+  seed: 2025
+
+inglp:
+  n_iters: 2             # Alternating InGLP / AWNN ADMM iterations
+  alpha0: 0.001          # Ridge stabilization in absent_kernel_imputation
+  guide_kernel: "gip"    # Options: gip, cosine
+  iter_gip_gamma: 4.0    # GIP bandwidth for label-guided imputation
+  guide_mode: "view_weighted"
+  normalize_imputed: false
+
+awnn:
+  weight_mode: "simplex_qp"  # Learned weights via simplex-constrained QP
+  mode: 3                # Tensor rotation mode: (m, V, n)
+  lambda3: 5.0           # AWNN nuclear norm strength
+  lambda4: 1.0           # L2 regularization on singular value weights w
+  rho: 2.0               # Initial ADMM penalty parameter
+  rho_mu: 1.5            # Penalty growth factor per ADMM iteration
+  rho_max: 10000.0
+  inv_sv_eps: 0.000001
+  guide_source: "H"
+
+output:
+  results_dir: "results"
+  logs_dir: "logs"
+  checkpoints_dir: "checkpoints"
+  save_predictions: true
